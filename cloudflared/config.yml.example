@@ -1,0 +1,10 @@
+# Для іменованого тунелю через cloudflared на хост-комп'ютері.
+# Скопіюйте цей файл у ~/.cloudflared/config.yml і замініть значення.
+
+tunnel: YOUR_TUNNEL_UUID
+credentials-file: C:\Users\YOUR_USER\.cloudflared\YOUR_TUNNEL_UUID.json
+
+ingress:
+  - hostname: notes.example.com
+    service: http://127.0.0.1:5000
+  - service: http_status:404

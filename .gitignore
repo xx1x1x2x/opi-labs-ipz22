@@ -3,5 +3,7 @@ __pycache__/
 .venv/
 .env
 *.db
+cloudflared/config.yml
+cloudflared/*.json
 .vscode/
 .idea/

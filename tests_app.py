@@ -70,6 +70,11 @@ class NotesApiTest(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("Нотатки", response.get_data(as_text=True))
 
+    def test_healthcheck(self):
+        response = self.client.get("/healthz")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json(), {"status": "ok"})
+
     def test_unknown_route(self):
         response = self.client.get("/api/unknown")
         self.assertEqual(response.status_code, 404)

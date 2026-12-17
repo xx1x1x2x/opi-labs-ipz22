@@ -14,6 +14,7 @@ RESTful-застосунок «Нотатки» на Flask + SQLite, створ�
 - зберігання у SQLite (файл `notes.db`, шлях можна змінити через `DB_PATH`);
 - unit та integration тести (`unittest`);
 - контейнеризація через Docker.
+- публічний доступ через Cloudflare Tunnel без відкриття порту на роутері.
 
 ## Структура
 
@@ -22,6 +23,9 @@ app.py            — застосунок Flask (маршрути HTML та RES
 tests_app.py      — unit/integration тести
 requirements.txt  — залежності
 Dockerfile        — образ для запуску
+docker-compose.yml — застосунок і Cloudflare Tunnel
+scripts/          — запуск швидкого тунелю
+cloudflared/      — безпечний приклад конфігурації тунелю
 .gitignore        — службові файли
 README.md         — цей файл
 CHANGELOG.md      — історія змін
@@ -39,6 +43,54 @@ python app.py
 ```
 
 Застосунок буде доступний за адресою http://127.0.0.1:5000
+
+## Cloudflare Tunnel
+
+### Швидкий публічний URL
+
+Цей режим не потребує акаунта Cloudflare, але URL тимчасовий і працює,
+доки запущено команду тунелю.
+
+1. Встановіть `cloudflared`.
+2. Запустіть застосунок і тунель:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\start-quick-tunnel.ps1
+```
+
+У консолі з'явиться адреса `https://*.trycloudflare.com`, доступна з
+будь-якої точки світу. Вікно не можна закривати.
+
+Або через Docker:
+
+```bash
+docker compose --profile quick up --build
+```
+
+### Постійний URL
+
+Для адреси, яка зберігається після перезапуску, потрібні акаунт Cloudflare
+і домен, доданий до цього акаунта.
+
+1. У Cloudflare Dashboard створіть Tunnel і скопіюйте його token.
+2. Створіть локальний файл `.env` на основі `.env.example` і вставте token.
+3. У налаштуваннях тунелю додайте Public Hostname, а сервісом вкажіть
+   `http://app:5000`.
+4. Запустіть:
+
+```bash
+docker compose --profile cloudflare up -d --build
+```
+
+Перевірити стан і журнал тунелю:
+
+```bash
+docker compose ps
+docker compose logs -f cloudflared
+```
+
+Token і файли облікових даних не зберігаються в репозиторії. Для локального
+іменованого тунелю використовуйте шаблон `cloudflared/config.yml.example`.
 
 ## REST API
 
@@ -86,7 +138,7 @@ docker run -p 5000:5000 -v notes-data:/data notes-app
 | 06 | інтеграція фронтенду з API, обробка помилок (422/404) |
 | 07 | unit та integration тести (`tests_app.py`) |
 | 08 | контейнеризація (`Dockerfile`) |
-| 09 | завершення проєкту: README, CHANGELOG, презентація |
+| 09 | завершення проєкту: README, CHANGELOG, Cloudflare Tunnel |
 
 ## Ліцензія
 

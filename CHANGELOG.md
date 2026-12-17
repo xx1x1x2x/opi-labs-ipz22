@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.0] — 2026-12-17
+
+### Added
+- Cloudflare Tunnel через Docker Compose для стабільного глобального доступу.
+- Швидкий Cloudflare Tunnel без акаунта для демонстрації.
+- Health-check `/healthz` і production-сервер Waitress.
+- Інструкції для локального та Docker-запуску тунелю.
+
 ## [1.0.0] — 2026-12-12
 
 ### Added

@@ -103,6 +103,12 @@ def api_list():
     return jsonify([dict(row) for row in rows])
 
 
+@app.get("/healthz")
+def healthz():
+    """Перевірка доступності застосунку для Docker і Cloudflare Tunnel."""
+    return jsonify({"status": "ok"})
+
+
 @app.get("/api/notes/<int:note_id>")
 def api_get(note_id):
     """Отримання однієї нотатки за ідентифікатором."""
@@ -165,4 +171,12 @@ def not_found(error):
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=False)
+    host = os.environ.get("HOST", "0.0.0.0")
+    port = int(os.environ.get("PORT", "5000"))
+
+    try:
+        from waitress import serve
+    except ImportError:
+        app.run(host=host, port=port, debug=False)
+    else:
+        serve(app, host=host, port=port)

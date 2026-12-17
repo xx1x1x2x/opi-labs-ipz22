@@ -1,0 +1,43 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      DB_PATH: /data/notes.db
+      PORT: 5000
+    ports:
+      - "${APP_PORT:-5000}:5000"
+    volumes:
+      - notes-data:/data
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/healthz')"
+      interval: 30s
+      timeout: 5s
+      start_period: 5s
+      retries: 3
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles:
+      - cloudflare
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+
+  cloudflared-quick:
+    image: cloudflare/cloudflared:latest
+    profiles:
+      - quick
+    depends_on:
+      app:
+        condition: service_healthy
+    command: tunnel --no-autoupdate --url http://app:5000
+
+volumes:
+  notes-data:
